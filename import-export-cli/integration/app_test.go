@@ -85,15 +85,29 @@ func TestListAppWithOwner(t *testing.T) {
 // Exporting an application requires the apim:app_import_export scope (bound to admin and Internal/devops by default),
 // since the export can include application secrets. Hence the export must be rejected with a 401.
 func TestExportAppSubscriberWithoutScopeFails(t *testing.T) {
-	for _, user := range testCaseUsers {
-		t.Run(user.Description, func(t *testing.T) {
+	subscriberUsers := []struct {
+		description string
+		subscriber  testutils.Credentials
+	}{
+		{
+			description: "CTL user subscriber Super Tenant",
+			subscriber:  testutils.Credentials{Username: subscriber.UserName, Password: subscriber.Password},
+		},
+		{
+			description: "CTL user subscriber Tenant",
+			subscriber:  testutils.Credentials{Username: subscriber.UserName + "@" + TENANT1, Password: subscriber.Password},
+		},
+	}
+
+	for _, user := range subscriberUsers {
+		t.Run(user.description, func(t *testing.T) {
 			dev := GetDevClient()
 
-			app := testutils.AddApp(t, dev, user.ApiSubscriber.Username, user.ApiSubscriber.Password)
+			app := testutils.AddApp(t, dev, user.subscriber.Username, user.subscriber.Password)
 
 			args := &testutils.AppImportExportTestArgs{
-				AppOwner:    testutils.Credentials{Username: user.ApiSubscriber.Username, Password: user.ApiSubscriber.Password},
-				CtlUser:     testutils.Credentials{Username: user.ApiSubscriber.Username, Password: user.ApiSubscriber.Password},
+				AppOwner:    user.subscriber,
+				CtlUser:     user.subscriber,
 				Application: app,
 				SrcAPIM:     dev,
 			}
@@ -101,7 +115,6 @@ func TestExportAppSubscriberWithoutScopeFails(t *testing.T) {
 			testutils.ValidateAppExportFailureUnauthenticated(t, args)
 		})
 	}
-
 }
 
 // Export an own application in same tenant and imported it to another environment
