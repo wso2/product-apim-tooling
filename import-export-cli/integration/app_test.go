@@ -81,8 +81,10 @@ func TestListAppWithOwner(t *testing.T) {
 	testutils.ValidateListAppsWithOwner(t, apim.GetEnvName())
 }
 
-// Export an application in the same tenant using a non admin user (with Intenal/subscriber role)
-func TestExportAppNonAdminUser(t *testing.T) {
+// Export an application in the same tenant using a user with only the Internal/subscriber role.
+// Exporting an application requires the apim:app_import_export scope (bound to admin and Internal/devops by default),
+// since the export can include application secrets. Hence the export must be rejected with a 401.
+func TestExportAppSubscriberWithoutScopeFails(t *testing.T) {
 	for _, user := range testCaseUsers {
 		t.Run(user.Description, func(t *testing.T) {
 			dev := GetDevClient()
@@ -96,7 +98,7 @@ func TestExportAppNonAdminUser(t *testing.T) {
 				SrcAPIM:     dev,
 			}
 
-			testutils.ValidateAppExport(t, args)
+			testutils.ValidateAppExportFailureUnauthenticated(t, args)
 		})
 	}
 

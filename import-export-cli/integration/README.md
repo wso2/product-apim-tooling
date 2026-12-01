@@ -10,6 +10,11 @@
 sp_name_regex = "^[@\\sa-zA-Z0-9._-]*$"
 ```
 
+> **Note:** Exporting an application requires the `apim:app_import_export` scope, which APIM binds to `admin` and
+> `Internal/devops` by default (`tenant-conf.json`). Users with only the `Internal/subscriber` role get a `401` when
+> exporting an application, since the export can include application secrets. The integration tests expect this
+> (see `TestExportAppSubscriberWithoutScopeFails`).
+
 3. The `integration/config.yaml` contains the global configurations of the integration tests. It currently governs the following,
 
 - *APIM Environment configs* 

@@ -250,6 +250,25 @@ func validateAppExportFailure(t *testing.T, args *testutils.AppImportExportTestA
 		args.Application.Name, args.AppOwner.Username))
 }
 
+// validateAppExportFailureUnauthenticated validates that exporting an application with the deprecated command is
+// rejected with a 401 for a CTL user whose token does not carry the apim:app_import_export scope.
+func validateAppExportFailureUnauthenticated(t *testing.T, args *testutils.AppImportExportTestArgs) {
+	t.Helper()
+
+	// Setup apictl env
+	base.SetupEnv(t, args.SrcAPIM.GetEnvName(), args.SrcAPIM.GetApimURL(), args.SrcAPIM.GetTokenURL())
+
+	// Attempt exporting app from env
+	base.Login(t, args.SrcAPIM.GetEnvName(), args.CtlUser.Username, args.CtlUser.Password)
+
+	output, _ := exportApp(t, args.Application.Name, args.AppOwner.Username, args.SrcAPIM.GetEnvName())
+	assert.Contains(t, output, "401", "Test failed because the response does not contain Unauthenticated request")
+
+	// Validate that export failed
+	assert.False(t, base.IsApplicationArchiveExists(t, getEnvAppExportPath(args.SrcAPIM.GetEnvName()),
+		args.Application.Name, args.AppOwner.Username), "Test failed because the application was exported successfully")
+}
+
 func validateAppExport(t *testing.T, args *testutils.AppImportExportTestArgs) {
 	t.Helper()
 

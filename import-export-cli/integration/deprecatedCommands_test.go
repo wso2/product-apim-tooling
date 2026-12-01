@@ -172,7 +172,9 @@ func TestListApiProductsDevopsTenantUserDeprecated(t *testing.T) {
 	validateAPIProductsList(t, args)
 }
 
-func TestExportAppNonAdminSuperTenantDeprecated(t *testing.T) {
+// Exporting an application requires the apim:app_import_export scope (bound to admin and Internal/devops by default),
+// which a user with only the Internal/subscriber role does not have. Hence the export must be rejected with a 401.
+func TestExportAppSubscriberWithoutScopeFailsSuperTenantDeprecated(t *testing.T) {
 	subscriberUserName := subscriber.UserName
 	subscriberPassword := subscriber.Password
 
@@ -187,7 +189,7 @@ func TestExportAppNonAdminSuperTenantDeprecated(t *testing.T) {
 		SrcAPIM:     dev,
 	}
 
-	validateAppExport(t, args)
+	validateAppExportFailureUnauthenticated(t, args)
 }
 
 func TestExportImportAppDevopsTenantDeprecated(t *testing.T) {
