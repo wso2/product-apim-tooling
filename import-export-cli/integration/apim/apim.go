@@ -856,6 +856,50 @@ func (instance *Client) UpdateAPI(t *testing.T, api *API, username string, passw
 	return apiResponse.ID
 }
 
+// GetTenantConfig : Get the tenant configuration (tenant-conf.json) of the tenant of the logged in user.
+// The user must have the apim:admin scope.
+func (instance *Client) GetTenantConfig(t *testing.T) string {
+	tenantConfigURL := instance.adminRestURL + "/tenant-config"
+
+	request := base.CreateGet(tenantConfigURL)
+
+	base.SetDefaultRestAPIHeaders(instance.accessToken, request)
+
+	base.LogRequest("apim.GetTenantConfig()", request)
+
+	response := base.SendHTTPRequest(request)
+
+	defer response.Body.Close()
+
+	base.ValidateAndLogResponse("apim.GetTenantConfig()", response, 200)
+
+	body, err := ioutil.ReadAll(response.Body)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(body)
+}
+
+// UpdateTenantConfig : Update the tenant configuration (tenant-conf.json) of the tenant of the logged in user.
+// The user must have the apim:admin scope.
+func (instance *Client) UpdateTenantConfig(t *testing.T, tenantConfig string) {
+	tenantConfigURL := instance.adminRestURL + "/tenant-config"
+
+	request := base.CreatePut(tenantConfigURL, bytes.NewBufferString(tenantConfig))
+
+	base.SetDefaultRestAPIHeaders(instance.accessToken, request)
+
+	base.LogRequest("apim.UpdateTenantConfig()", request)
+
+	response := base.SendHTTPRequest(request)
+
+	defer response.Body.Close()
+
+	base.ValidateAndLogResponse("apim.UpdateTenantConfig()", response, 200)
+}
+
 // UpdateMCPServer : Update MCP Server in APIM
 func (instance *Client) UpdateMCPServer(t *testing.T, mcpServer *MCPServer, username string, password string) string {
 	mcpServersURL := instance.publisherRestURL + "/mcp-servers/" + mcpServer.ID
